@@ -3,103 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nativegames</title>
+<meta name="theme-color" content="#478ac9">
+<title>School1</title>
 <style>
-:root{--bg:#14161a;--panel:#1b1e24;--tile:#23272f;--line:#2c313a;--text:#e6e8ec;--dim:#8b929e;--hi:#4aa3ff}
+:root{--bg:#12161c;--bar:#181d25;--line:#272e39;--text:#e7eaef;--dim:#8d97a6;--hi:#478ac9}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:1rem;padding:.6rem 1rem;background:var(--panel);border-bottom:1px solid var(--line)}
-.name{font-weight:700;font-size:1.1rem;white-space:nowrap}
-.top input{flex:1;max-width:420px;margin-left:auto;padding:.5rem .75rem;background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--text);font:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:.9rem;padding:.55rem 1rem;background:var(--bar);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:1.1rem}
+.top input{margin-left:auto;flex:1;max-width:380px;padding:.5rem .8rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);font:inherit}
 .top input:focus{border-color:var(--hi);outline:none}
 
-.layout{display:flex;align-items:flex-start}
-.side{width:170px;flex:none;position:sticky;top:50px;padding:1rem .5rem;display:flex;flex-direction:column;gap:2px}
-.side button{font:inherit;text-align:left;background:none;border:0;color:var(--dim);padding:.45rem .75rem;border-radius:4px;cursor:pointer}
-.side button:hover{background:var(--panel);color:var(--text)}
-.side button[aria-pressed="true"]{background:var(--panel);color:var(--text);box-shadow:inset 3px 0 var(--hi)}
-
-main{flex:1;padding:1rem;min-width:0}
-.count{color:var(--dim);font-size:.85rem;margin-bottom:.75rem}
-.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
-.game{display:block;border-radius:6px;overflow:hidden;background:var(--tile)}
-.game:hover{outline:2px solid var(--hi)}
-.thumb{aspect-ratio:1;display:flex;align-items:flex-end;padding:.6rem;font-weight:600;line-height:1.2;background:linear-gradient(160deg,var(--tile),var(--panel))}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block;margin:-.6rem;max-width:none}
-.label{padding:.5rem .6rem;font-size:.85rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:.5rem}
-.label span{color:var(--dim);white-space:nowrap}
+main{max-width:1240px;margin:0 auto;padding:1rem 1rem 3rem}
+.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:.6rem}
+.tile{position:relative;display:block;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bar)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.tile:hover img{transform:scale(1.06)}
+.tile span{position:absolute;inset:auto 0 0 0;padding:1.4rem .5rem .45rem;font-size:.8rem;font-weight:600;text-transform:capitalize;background:linear-gradient(transparent,rgba(0,0,0,.8));opacity:0;transition:opacity .15s}
+.tile:hover span,.tile:focus-visible span{opacity:1}
 .empty{display:none;color:var(--dim);padding:2rem 0}
-
-@media (max-width:700px){
-  .layout{flex-direction:column}
-  .side{position:static;width:100%;flex-direction:row;overflow-x:auto;padding:.5rem}
-  .side button{white-space:nowrap}
-  .side button[aria-pressed="true"]{box-shadow:inset 0 -3px var(--hi)}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
-}
+@media (hover:none){.tile span{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
 </style>
 </head>
 <body>
 <div class="top">
-  <a class="name" href="index.html">Nativegames</a>
+  <a class="brand" href="./">School1</a>
   <input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
 </div>
 
-<div class="layout">
-  <nav class="side" id="cats" aria-label="Categories"></nav>
-  <main>
-    <p class="count" id="count"></p>
-    <ul class="grid" id="grid"></ul>
-    <p class="empty" id="empty">No games found.</p>
-  </main>
-</div>
+<main>
+  <ul class="grid" id="all"></ul>
+  <p class="empty" id="empty">No games found.</p>
+</main>
 
 <script>
-// Add your games here. "img" is optional: a local image path like "images/bitlife.png".
-// Bitlife and Color Snake are real files in the repo; replace the others with your own.
-const GAMES = [
-  {name:"Bitlife",     url:"Bitlife.html",       cat:"Simulation"},
-  {name:"Color Snake", url:"Color Snake.html",   cat:"Arcade"},
-  {name:"Game name",   url:"play/example1.html", cat:"Puzzle"},
-  {name:"Game name",   url:"play/example2.html", cat:"Action"},
-  {name:"Game name",   url:"play/example3.html", cat:"Racing"},
-  {name:"Game name",   url:"play/example4.html", cat:"Arcade"}
+// Each line: link | image file (in /images). Add "!" before the link to open in a new tab.
+const HIDE = [
+  // Paste game links here to remove them, e.g. "play/example",
 ];
+const ALL = `
+play/vortelli/|0654ee12cde475bc427e46fdf22f1c5d.png
+play/bombhopper/|69074b01af43f875aee115ddcabf092b.png
+play/hilldraw/|image64.png
+play/stickman|stackman.jpg
+play/blumgi/|535793fb806824a12dfe0136c4208b51.png
+play/koriwalk/|KoriWalk.png
+play/ledgethrow/|LedgeThrow.png
+play/subwaysurfers/|subway.jpg
+play/mc/|mc.png
+play/bb|bb.png
+play/bmd|bmd.jpg
+play/dreader|dreader.jpg
+play/backrooms/|backrooms.png
+!play/xx142-b2exe/|yDwMp7kQ_4x.jpg
+play/vex3/|vex3.jpg
+play/vex4/|vex4.jpg
+play/vex5/|vex5.jpg
+play/vex6/|vex6.jpg
+!play/papasb/|image17.png
+play/2048|image1.png
+play/breaklock/|image16.png
+play/1v1|1v1lol.jpg
+play/bf|bf.png
+play/superhot/|superhot.jpg
+play/slither/|slither.jpg
+play/hole/|image15.png
+play/sr/|sr.jpg
+play/shellshock/|shellshock.jpg
+play/bloxorz|blox.png
+play/flappy|image7.png
+play/tetris|image.png
+play/ducklife/|ducklife.jpg
+play/btd4|btd4.png
+play/fireice/|image63.png
+play/ab|ab.png
+play/crazycars/|0d016ff9d45823cb4223159d61d58367.png
+play/doodlejump|doodle.jpg
+play/cookieclicker|cookieclicker.jpg
+play/bitlife/|bitlifelife.png
+play/wordle/|512x512bb.png
+play/justfall/|justfall.png
+play/crossy/|image5.png
+play/shootz/|image59.png
+play/slope|slope.jpg
+play/motox3m/|motox3m.jpg
+play/motox3mspookyland/|motox3mspookyland.jpg
+play/motox3mwinter/|motox3mwinter.jpg
+play/motox3mpoolparty/|motox3mpoolparty.jpg
+play/dogeminer/|image6.png
+play/FNAF/|image111.png
+play/FNAF2/|image12.png
+play/FNAF3/|image13.png
+play/FNAF4/|image14.png
+play/stickclimb/|image54.png
+play/tunnelrush/|image20.png
+sk/|1035de48ec88b51062aaaddeb3e93110.png
+play/tdh|thirty.png
+play/minitrain/|d01199aea94d642411c9a76abd67f123.png
+play/jetpack/|image4.png
+play/ting/|ThereIsNoGame.png
+play/vengeio/|f6e9447a9546d85b2f6f4fcebca81bb2.png
+play/blumgiball/|unknown.png
+play/dadish/|image22.png
+play/dante/|splash.png
+play/cubefield|image76.png?rand=95de
+play/monkey-mart/|b3668d7deb043d0f43b5813b0365be8f.png
+play/hangman/|648855bd08919f6ff3c68c188dc1acaa.png
+play/effingworms/|image25.png
+play/dadishtwo/|image23.png
+play/dadish3/|image24.png
+play/boxing-random|512x512.jpg
+play/paperio2|icon512.png
+play/cars-simulator|splash-2.png
+play/ovo|ovo.png
+play/volley-random|splash2.png
+play/aquapark-slides|splash-1.png
+play/basket-random|splash.jpeg
+play/papasburgeria|splash.jpg
+play/tanuki-sunset|logo.png
+play/sketchbook|sketchbook.png
+play/sm64|sm64.jpeg
+play/ib|id.png
+play/stuntcars|image65.png
+play/basketbros-io|thumb.jpg
+play/fortcraft|Untitled.png
+play/burritobison|clipboard-image.png
+play/merge-round-racers|splash1.png
+play/glass-city|image2.png
+play/tiny-fishing|thumb.png
+play/papaspizzaria|papaspizzaria.jpg
+play/slope2/|slope2.png
+play/canonstrike/|CanonStrikeEWWWWWAVIF.png
+play/fnf/|image21.png
+play/cell-machine/|te9nDu.png
+play/makeitmeme/|70e565ff687043e10e150e23d0ae5ea2.png
+play/breakoid/|icon-192.png
+play/drivemad/|image26.png
+play/rooftop|image57.png
+play/bigredbutton/|bigredbutton.png
+play/bullet|image241.png?rand=3c7e`;
 
-const $ = id => document.getElementById(id);
-const cats = ["All", ...new Set(GAMES.map(g => g.cat))];
-let active = "All";
-
-cats.forEach(c => {
-  const b = document.createElement("button");
-  b.type = "button"; b.textContent = c; b.setAttribute("aria-pressed", c === "All");
-  b.onclick = () => { active = c; [...$("cats").children].forEach(x => x.setAttribute("aria-pressed", x === b)); render(); };
-  $("cats").appendChild(b);
+const parse = s => s.trim().split("\n").map(l => {
+  let [href, img] = l.split("|"), blank = href[0] === "!";
+  if (blank) href = href.slice(1);
+  const name = href.replace(/\/$/, "").split("/").pop().replace(/[-_]/g, " ");
+  return {href, img: "images/" + img, blank, name};
 });
+
+function tile(g){
+  const li = document.createElement("li"), a = document.createElement("a"), im = document.createElement("img"), s = document.createElement("span");
+  a.className = "tile"; a.href = g.href; a.title = g.name;
+  if (g.blank) { a.target = "_blank"; a.rel = "noopener"; }
+  im.src = g.img; im.alt = g.name; im.loading = "lazy";
+  s.textContent = g.name;
+  a.append(im, s);
+  li.appendChild(a); return li;
+}
+const fill = (id, list) => list.forEach(g => $(id).appendChild(tile(g)));
+const $ = id => document.getElementById(id);
+
+const norm = h => h.replace(/\/$/, "");
+const hidden = new Set(HIDE.map(norm));
+const all = [], seen = new Set();
+parse(ALL).forEach(g => { const k = norm(g.href); if (!seen.has(k) && !hidden.has(k)) { seen.add(k); all.push(g); } });
 
 function render(){
   const term = $("q").value.trim().toLowerCase();
-  $("grid").innerHTML = "";
-  let n = 0;
-  GAMES.forEach(g => {
-    if ((active !== "All" && g.cat !== active) || !g.name.toLowerCase().includes(term)) return;
-    n++;
-    const li = document.createElement("li");
-    const a = document.createElement("a");
-    a.className = "game"; a.href = encodeURI(g.url);
-    const t = document.createElement("div"); t.className = "thumb";
-    if (g.img) { const im = document.createElement("img"); im.src = g.img; im.alt = ""; im.loading = "lazy"; t.appendChild(im); }
-    else t.textContent = g.name;
-    const l = document.createElement("div"); l.className = "label";
-    const nm = document.createElement("div"); nm.textContent = g.name;
-    const ct = document.createElement("span"); ct.textContent = g.cat;
-    l.append(nm, ct); a.append(t, l); li.appendChild(a); $("grid").appendChild(li);
-  });
-  $("count").textContent = n + (n === 1 ? " game" : " games");
-  $("empty").style.display = n ? "none" : "block";
+  $("all").innerHTML = "";
+  const hits = all.filter(g => g.name.toLowerCase().includes(term));
+  fill("all", hits);
+  $("empty").style.display = hits.length ? "none" : "block";
 }
 $("q").addEventListener("input", render);
 render();
